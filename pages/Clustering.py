@@ -23,6 +23,8 @@ st.set_page_config(
 APP_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = APP_DIR / "data"
 GEOJSON_PATH = DATA_DIR / "Indonesia_cities.geojson"
+IRBI_DATA_PATH = DATA_DIR / "IRBI_Tanah_Longsor_Kabupaten_Kota_2018-2025.xlsx"
+IRBI_AVAILABLE_YEARS = frozenset(range(2018, 2026))
 
 FEATURE_LABELS = [
     "Jumlah Korban Meninggal",
@@ -45,6 +47,17 @@ CLUSTER_PALETTE = (
     "#a16207",
 )
 CLUSTER_LABEL_ORDER = "normalized_impact_mean_ascending_v1"
+IRBI_REGION_ALIASES = {
+    "kota adm jakarta barat": "jakarta barat",
+    "kota adm jakarta pusat": "jakarta pusat",
+    "kota adm jakarta selatan": "jakarta selatan",
+    "kota adm jakarta timur": "jakarta timur",
+    "kota adm jakarta utara": "jakarta utara",
+    "kota bau bau": "kota baubau",
+    "kepulauan tanimbar": "maluku tenggara barat",
+    "pasangkayu": "mamuju utara",
+    "toba": "toba samosir",
+}
 
 st.markdown(
     """
@@ -99,6 +112,67 @@ st.markdown(
 def _normalized_column_name(value: object) -> str:
     """Normalisasi nama kolom agar variasi huruf dan tanda baca bisa dicocokkan."""
     return re.sub(r"[^a-z0-9]+", " ", str(value).casefold()).strip()
+
+
+def _irbi_region_key(value: object) -> str:
+    """Normalisasi nama wilayah tanpa menggabungkan kabupaten dengan kota."""
+    normalized = _normalized_column_name(value)
+    normalized = re.sub(r"^(?:kabupaten|kab)\s+", "", normalized).strip()
+    return IRBI_REGION_ALIASES.get(normalized, normalized)
+
+
+@st.cache_data(show_spinner=False)
+def _load_irbi_category_lookup(
+    path: str,
+    modified_at_ns: int,
+    year: int,
+) -> dict[str, str]:
+    """Muat kategori IRBI untuk satu tahun dan validasi nama wilayah duplikat."""
+    del modified_at_ns
+    workbook_path = Path(path)
+    if not workbook_path.is_file():
+        raise FileNotFoundError(f"Data IRBI tidak ditemukan: {workbook_path}")
+
+    panel = pd.read_excel(
+        workbook_path,
+        sheet_name="Panel_Gabungan",
+        engine="openpyxl",
+    )
+    category_column = f"{year} Kategori"
+    required_columns = {"Kabupaten/Kota", category_column}
+    missing_columns = required_columns.difference(panel.columns)
+    if missing_columns:
+        raise ValueError(
+            "Kolom wajib tidak tersedia pada data IRBI: "
+            + ", ".join(sorted(missing_columns))
+        )
+
+    panel["_region_key"] = panel["Kabupaten/Kota"].map(_irbi_region_key)
+    panel[category_column] = panel[category_column].astype("string").str.strip()
+    panel[category_column] = panel[category_column].replace("", pd.NA)
+    categories = panel.loc[
+        panel["_region_key"].ne("") & panel[category_column].notna(),
+        ["_region_key", category_column],
+    ]
+
+    conflicting_regions = (
+        categories.groupby("_region_key")[category_column]
+        .nunique()
+        .loc[lambda values: values > 1]
+    )
+    if not conflicting_regions.empty:
+        raise ValueError(
+            "Kategori IRBI berbeda untuk nama wilayah yang sama: "
+            + ", ".join(conflicting_regions.index.astype(str))
+        )
+
+    return (
+        categories.drop_duplicates("_region_key")
+        .set_index("_region_key")[category_column]
+        .astype(str)
+        .to_dict()
+    )
+
 
 def _find_column(columns: pd.Index, aliases: tuple[str, ...]) -> str | None:
     """Cari nama kolom yang cocok dengan salah satu alias secara tidak peka format.
@@ -1610,7 +1684,29 @@ with experiment_tab:
             *FEATURE_LABELS,
             "Cluster",
         ]
+        irbi_column_name = "Kategori IRBI"
+        irbi_categories = pd.Series("-", index=result.index, dtype="string")
+        if selected_year is not None and selected_year in IRBI_AVAILABLE_YEARS:
+            try:
+                irbi_category_lookup = _load_irbi_category_lookup(
+                    str(IRBI_DATA_PATH),
+                    IRBI_DATA_PATH.stat().st_mtime_ns,
+                    selected_year,
+                )
+            except (ImportError, KeyError, OSError, ValueError) as exc:
+                st.error("Data kategori IRBI gagal dimuat.")
+                st.caption(str(exc))
+                st.stop()
+            irbi_categories = (
+                result["Kabupaten"]
+                .map(_irbi_region_key)
+                .map(irbi_category_lookup)
+                .fillna("-")
+                .astype("string")
+            )
+
         table_result = result[table_columns].copy()
+        table_result[irbi_column_name] = irbi_categories
         table_result["_cluster_order"] = table_result["Cluster"].map(
             lambda label: (
                 len(non_noise_clusters)
@@ -1636,18 +1732,16 @@ with experiment_tab:
                 "Jiwa Terdampak": st.column_config.NumberColumn(format="%d"),
                 "Total Rumah Rusak": st.column_config.NumberColumn(format="%d"),
                 "Total Fasilitas Umum Rusak": st.column_config.NumberColumn(format="%d"),
+                irbi_column_name: st.column_config.TextColumn(irbi_column_name),
             },
         )
 
-        download_columns = [
-            "Kode Kabupaten",
-            "Kabupaten",
-            *FEATURE_LABELS,
-            "Cluster",
-        ]
+        download_columns = [*table_columns, irbi_column_name]
+        download_result = result[table_columns].copy()
+        download_result[irbi_column_name] = irbi_categories
         st.download_button(
             "Unduh hasil sebagai CSV",
-            data=result[download_columns].to_csv(index=False).encode("utf-8-sig"),
+            data=download_result[download_columns].to_csv(index=False).encode("utf-8-sig"),
             file_name="hasil_clustering_tanah_longsor.csv",
             mime="text/csv",
             icon=":material/download:",
