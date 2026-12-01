@@ -190,7 +190,7 @@ logo_column, hero_column = st.columns([1, 4], vertical_alignment="center", gap="
 with logo_column:
     with st.container(border=True):
         st.image(
-            APP_DIR / "images" / "untar-white.png",
+            APP_DIR / "images" / "fti UNTAR.jpg",
             alt="Logo Universitas Tarumanagara",
             width=150,
         )
