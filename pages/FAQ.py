@@ -54,6 +54,135 @@ FAQ_ITEMS = [
         ),
     },
     {
+        "category": "Edukasi tanah longsor",
+        "question": "Apa itu tanah longsor?",
+        "answer": (
+            "Tanah longsor adalah pergerakan massa tanah, batuan, atau "
+            "material lain menuruni lereng. Kejadian dan dampaknya dapat "
+            "berbeda antarwilayah, sehingga informasi kondisi setempat tetap "
+            "perlu diperhatikan."
+        ),
+    },
+    {
+        "category": "Edukasi tanah longsor",
+        "question": "Apa yang dimaksud dengan bahaya tanah longsor?",
+        "answer": (
+            "Bahaya tanah longsor merujuk pada potensi kejadian longsor yang "
+            "dapat mengancam manusia, bangunan, atau lingkungan. Bahaya tidak "
+            "sama dengan dampak yang sudah tercatat. Aplikasi ini "
+            "mengelompokkan wilayah berdasarkan data dampak, bukan menghitung "
+            "bahaya atau tingkat risiko longsor."
+        ),
+    },
+    {
+        "category": "Edukasi tanah longsor",
+        "question": "Apa saja faktor yang dapat berkaitan dengan tanah longsor?",
+        "answer": (
+            "Kondisi lereng, hujan, jenis tanah atau batuan, dan perubahan "
+            "penggunaan lahan dapat berkaitan dengan kejadian longsor. Namun, "
+            "faktor-faktor tersebut bukan variabel yang digunakan untuk "
+            "clustering pada aplikasi ini; hasilnya tidak menjelaskan "
+            "penyebab suatu kejadian."
+        ),
+    },
+    {
+        "category": "Edukasi tanah longsor",
+        "question": "Apa yang sebaiknya dilakukan jika ada informasi potensi longsor?",
+        "answer": (
+            "Utamakan keselamatan, ikuti arahan petugas dan informasi resmi "
+            "dari BPBD atau pemerintah setempat, serta jangan mendekati area "
+            "yang dinyatakan berbahaya. FAQ ini bersifat edukatif dan bukan "
+            "pengganti instruksi tanggap darurat dari pihak berwenang."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Variabel apa yang digunakan untuk mengelompokkan wilayah?",
+        "answer": (
+            "Aplikasi menggunakan empat indikator dampak per kabupaten/kota: "
+            "Jumlah Korban Meninggal, Jiwa Terdampak, Total Rumah Rusak, dan "
+            "Total Fasilitas Umum Rusak. Nilai indikator dihitung dari kolom "
+            "dampak pada dataset, lalu digunakan untuk membandingkan pola "
+            "antarwilayah."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Bagaimana indikator dampak tersebut dihitung?",
+        "answer": (
+            "Jumlah Korban Meninggal berasal dari kolom Meninggal. Jiwa "
+            "Terdampak dijumlahkan dari data Menderita dan/atau Mengungsi, "
+            "Luka / Sakit, serta Hilang. Total Rumah Rusak menjumlahkan "
+            "kerusakan rumah berat, sedang, dan ringan. Total Fasilitas Umum "
+            "Rusak menjumlahkan kerusakan satuan pendidikan, rumah ibadat, "
+            "fasilitas pelayanan kesehatan, kantor, dan jembatan. Data "
+            "kemudian diagregasikan per kabupaten/kota untuk tahun yang dipilih."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Apakah Jiwa Terdampak selalu berarti jumlah orang unik?",
+        "answer": (
+            "Tidak selalu. Aplikasi menjumlahkan nilai pada kolom Menderita "
+            "dan/atau Mengungsi, Luka / Sakit, serta Hilang sesuai struktur "
+            "dataset. Jika kategori pada sumber data dapat saling tumpang "
+            "tindih, hasil penjumlahan ini tidak otomatis menunjukkan jumlah "
+            "orang unik. Perhatikan definisi dan pencatatan pada dataset yang "
+            "digunakan."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Apa perbedaan bahaya, dampak, dan risiko bencana?",
+        "answer": (
+            "Bahaya adalah potensi kejadian yang dapat menimbulkan ancaman; "
+            "dampak adalah akibat yang tercatat, seperti korban atau kerusakan; "
+            "sedangkan risiko berkaitan dengan kemungkinan kerugian dengan "
+            "mempertimbangkan bahaya, paparan, dan kerentanan. Aplikasi ini "
+            "menganalisis kemiripan data dampak dan tidak menetapkan tingkat "
+            "risiko resmi."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Apa itu normalisasi Min-Max?",
+        "answer": (
+            "Normalisasi Min-Max mengubah rentang nilai fitur agar sebanding "
+            "sebelum clustering. Ini penting karena jumlah korban dan jumlah "
+            "kerusakan bisa memiliki skala yang berbeda. Normalisasi tidak "
+            "mengubah data sumber yang ditampilkan sebagai nilai dampak."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Apa arti medoid pada K-Medoids?",
+        "answer": (
+            "Medoid adalah salah satu data wilayah yang benar-benar ada dan "
+            "dipilih sebagai wakil sebuah cluster. Wilayah lain dikelompokkan "
+            "berdasarkan kemiripan karakteristiknya dengan kelompok tersebut."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Apa arti Noise pada hasil OPTICS?",
+        "answer": (
+            "Noise adalah wilayah yang oleh OPTICS tidak dimasukkan ke "
+            "cluster mana pun berdasarkan struktur kepadatan dan parameter "
+            "yang digunakan. Label Noise bukan berarti wilayah tersebut "
+            "tidak mengalami longsor atau tidak memiliki dampak."
+        ),
+    },
+    {
+        "category": "Variabel dan istilah data",
+        "question": "Apakah nomor cluster menunjukkan tingkat risiko?",
+        "answer": (
+            "Tidak. Nomor cluster hanya label pembeda. Aplikasi mengurutkan "
+            "label cluster berdasarkan rata-rata fitur yang sudah dinormalisasi, "
+            "tetapi urutan itu bukan kategori risiko resmi atau ukuran "
+            "kerawanan bencana."
+        ),
+    },
+    {
         "category": "Metode analisis",
         "question": "Algoritma apa yang digunakan?",
         "answer": (
@@ -210,8 +339,8 @@ st.markdown(
         <div class="faq-kicker">Panduan aplikasi</div>
         <h1>Pertanyaan yang sering ditanyakan</h1>
         <div class="faq-description">
-            Informasi tentang data, metode analisis, dan penggunaan sistem
-            clustering dampak tanah longsor.
+            Informasi edukatif tentang tanah longsor, variabel dampak, istilah
+            analisis, dan penggunaan sistem clustering.
         </div>
     </div>
     """,
@@ -239,7 +368,14 @@ with st.container(border=True):
         else:
             st.error("File manual program tidak ditemukan.")
 
-categories = ["Semua topik", "Tentang penelitian", "Metode analisis", "Penggunaan aplikasi"]
+categories = [
+    "Semua topik",
+    "Tentang penelitian",
+    "Edukasi tanah longsor",
+    "Variabel dan istilah data",
+    "Metode analisis",
+    "Penggunaan aplikasi",
+]
 selected_category = st.segmented_control(
     "Pilih topik FAQ",
     options=categories,
